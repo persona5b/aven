@@ -66,7 +66,14 @@
       border-radius:50%; box-shadow:0 0 0 22px rgba(219,68,94,.025),0 0 0 70px rgba(219,68,94,.018);
     }
     #intro.gone { opacity:0; visibility:hidden; }
-    .intro-art { position:absolute; top:-7%; left:50%; transform:translateX(-50%); width:min(1000px,115vw); height:66%; object-fit:contain; object-position:top center; opacity:.68; filter:drop-shadow(0 0 34px rgba(245,22,68,.24)); mask-image:linear-gradient(#000 68%,transparent 100%); }
+    .intro-art {
+      position:absolute; top:-7%; left:50%; transform:translateX(-50%);
+      width:min(1000px,115vw); height:66%;
+      object-fit:contain; object-position:top center; opacity:.68;
+      filter:drop-shadow(0 0 34px rgba(245,22,68,.24));
+      mask-image:linear-gradient(#000 68%,transparent 100%);
+      -webkit-mask-image:linear-gradient(#000 68%,transparent 100%);
+    }
     .intro-content { position:relative; z-index:2; width:min(650px,90vw); text-align:center; margin-top:16vh; padding:30px 20px; }
     .intro-mark { display:flex; justify-content:center; align-items:center; gap:14px; margin-bottom:24px; color:#c45a70; }
     .intro-mark span { width:48px; height:1px; background:linear-gradient(90deg,transparent,#c45a70); }
@@ -104,8 +111,7 @@
     @media (max-width:760px) { .cinematic-frame { width:min(100vw,560px); height:min(84svh,980px); } .cinematic-frame video { width:100%; height:100%; object-fit:contain; } .hero-ronova-trigger { width:150vw; height:75%; top:4%; } }
 
 
-    .ronova-ambient-loop { object-fit:contain; object-position:center; pointer-events:none; }
-    #intro .ronova-ambient-loop { position:absolute; inset:0; width:100%; height:100%; }
+    .ronova-ambient-loop { object-fit:contain; object-position:top center; pointer-events:none; }
     #intro .intro-content { position:relative; z-index:2; }
     .hero-ronova-loop { object-fit:contain; object-position:top center; pointer-events:none; }
 
@@ -164,7 +170,7 @@
       transition:.35s;
     }
     .chapter:hover { transform:translateX(7px); background:linear-gradient(100deg,rgba(94,8,28,.85),rgba(18,3,8,.88)); }
-    .chapter img { width:100%; height:124px; object-fit:cover; filter:saturate(.75) contrast(1.08); mask-image:linear-gradient(90deg,#000 65%,transparent); }
+    .chapter img { width:100%; height:124px; object-fit:cover; filter:saturate(.75) contrast(1.08); mask-image:linear-gradient(90deg,#000 65%,transparent); -webkit-mask-image:linear-gradient(90deg,#000 65%,transparent); }
     .chapter-num { color:#9e5265; font:italic 1rem var(--serif); letter-spacing:.12em; }
     .chapter h3 { font:500 clamp(1.6rem,3vw,2.4rem)/1 var(--serif); margin:5px 0 7px; color:#f0cbd2; }
     .chapter p { margin:0; color:#ad7b86; font:italic 1rem var(--serif); }
@@ -231,6 +237,7 @@
 
   <section id="intro" aria-label="Welcome">
     <video class="intro-art ronova-ambient-loop" id="ronovaIntroLoop" autoplay muted loop playsinline preload="auto" poster="assets/ronova.png" aria-hidden="true"></video>
+    <img class="intro-art ronova-ambient-loop hidden" id="ronovaIntroLoopFallback" data-media="ronova" alt="" aria-hidden="true" />
     <div class="intro-content">
       <div class="intro-mark"><span></span><b class="eyebrow">THE DOMAIN OF DEATH</b><span></span></div>
       <h1>THE FINAL<br><em>DECREE</em></h1>
@@ -266,6 +273,7 @@
       <button class="hero-ronova-trigger" id="replayRonova" type="button" aria-label="Replay Ronova introduction">
         <video class="hero-art hero-ronova-loop" id="ronovaLoop" autoplay muted loop playsinline preload="auto"
           poster="assets/ronova.png" aria-label="Ronova animated artwork — click to replay the introduction"></video>
+        <img class="hero-art hero-ronova-loop hidden" id="ronovaLoopFallback" data-media="ronova" alt="" aria-hidden="true" />
       </button>
       <div class="hero-vignette"></div>
       <div class="hero-copy">
@@ -407,6 +415,20 @@
           if (ambientPlayback && ambientPlayback.catch) ambientPlayback.catch(() => {});
         });
       }
+
+      // If a loop video file is missing or unplayable, swap in the static artwork
+      // (assets/ronova.png) so the opening screen never goes blank or off-center.
+      [
+        { video: loopVideo, fallback: document.getElementById("ronovaLoopFallback") },
+        { video: introLoopVideo, fallback: document.getElementById("ronovaIntroLoopFallback") }
+      ].forEach(({ video: v, fallback: f }) => {
+        if (!v) return;
+        v.addEventListener("error", () => {
+          if (!f) return;
+          v.style.display = "none";
+          f.classList.remove("hidden");
+        });
+      });
 
       // A visitor chooses "ready" or "afraid" only once on this browser.
       // On later visits, the saved answer is kept and only the ENTER action is shown.
