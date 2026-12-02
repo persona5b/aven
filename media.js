@@ -7,6 +7,7 @@ window.SITE_MEDIA = {
   // Visual utama
   ronova: "assets/ronova.png",
   ronovaIntroVideo: "assets/ronova-intro.mp4",
+  ronovaLoopVideo: "assets/ronova-loop.mp4",
   eye: "assets/ronova-eye.png",
 
   // Foto persona
