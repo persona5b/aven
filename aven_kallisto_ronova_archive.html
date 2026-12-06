@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171316">
+<title>Aven Kallisto: The Ronova Archive</title>
+<style>
+:root{
+ --bg:#111014;--panel:#19171d;--panel2:#211c23;--line:#393039;--text:#e8e0e5;
+ --muted:#aa9da7;--red:#c34b5d;--red2:#762c3b;--gold:#c9b18a;--link:#e18a99;
+ --green:#7bb89a;--shadow:0 16px 40px #0008;--sidebar:268px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.72 Georgia,"Times New Roman",serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline;color:#ffc0ca}
+button{font:inherit}
+.topbar{height:62px;position:sticky;top:0;z-index:20;background:#151217ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 24px}
+.brandmark{width:34px;height:34px;border:1px solid var(--red);color:#f2a5b0;display:grid;place-items:center;font:700 17px Georgia;transform:rotate(45deg);flex:none}
+.brandmark span{transform:rotate(-45deg)}
+.brand{font:700 13px/1.2 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px;margin-top:4px}
+.top-actions{margin-left:auto;display:flex;gap:9px;align-items:center}
+.searchbox{width:min(280px,35vw);background:#211d23;border:1px solid var(--line);border-radius:4px;padding:8px 11px;color:var(--text);outline:none;font:13px Arial}
+.searchbox:focus{border-color:var(--red)}
+.action{background:transparent;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:3px;cursor:pointer;font:12px Arial}
+.action:hover{border-color:var(--red);color:var(--text)}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100vh - 62px)}
+.sidebar{border-right:1px solid var(--line);padding:24px 16px 40px 22px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto;background:#141217}
+.side-label{font:700 10px Arial;letter-spacing:2px;color:#8e7e89;text-transform:uppercase;margin:10px 0 12px}
+.navlink{display:block;padding:7px 10px;margin:2px 0;color:#bdb1b9;border-left:2px solid transparent;font:13px/1.4 Arial;border-radius:0 3px 3px 0}
+.navlink:hover,.navlink.active{background:#2b1c23;color:#f0c1ca;border-left-color:var(--red);text-decoration:none}
+.navlink.sub{padding-left:23px;font-size:12px;color:#988c96}
+.sidebar-note{margin-top:28px;padding:13px;border:1px solid var(--line);background:#1b171d;color:var(--muted);font:11px/1.6 Arial}
+.main{padding:35px clamp(20px,5vw,76px) 80px;min-width:0;max-width:1200px}
+.breadcrumb{font:11px Arial;color:#867984;letter-spacing:.5px;margin-bottom:22px}
+.hero{border:1px solid #50303a;background:linear-gradient(120deg,#21151d,#171419 60%,#24161c);padding:clamp(22px,4vw,42px);position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:27px}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #7d3445;border-radius:50%;right:-90px;top:-130px;box-shadow:0 0 0 24px #7d34450c,0 0 0 48px #7d344508}
+.kicker{font:700 10px Arial;letter-spacing:3px;color:#d77c8b;text-transform:uppercase}
+h1{font:normal clamp(31px,5vw,52px)/1.08 Georgia;margin:13px 0 12px;letter-spacing:-1px}
+.subtitle{font:italic 17px/1.5 Georgia;color:#c8b8c1;max-width:700px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:10px Arial;letter-spacing:1px;text-transform:uppercase;padding:6px 9px;border:1px solid #67404a;color:#dba0aa;background:#311d25}
+.notice{border-left:3px solid var(--red);background:#211a20;padding:13px 16px;margin:18px 0;color:#c8bbc3;font-size:13px}
+h2{font:normal 27px Georgia;border-bottom:1px solid var(--line);padding-bottom:9px;margin:48px 0 18px;color:#f0e6eb}
+h2 .num{font:11px Arial;color:#c66b7c;letter-spacing:2px;margin-right:10px}
+h3{font:normal 19px Georgia;color:#e9c3cb;margin:27px 0 8px}
+h4{font:700 12px Arial;text-transform:uppercase;letter-spacing:1.4px;color:#c68b96;margin:22px 0 8px}
+p{margin:10px 0 15px}
+.lead{font-size:17px;color:#d6cbd2}
+.contents,.infobox,.data-box,.quote,.timeline-card{border:1px solid var(--line);background:var(--panel);padding:17px;margin:18px 0}
+.contents{max-width:490px}
+.contents-title{font:700 12px Arial;letter-spacing:1px;text-transform:uppercase;color:#e2c4cb;margin-bottom:9px}
+.contents ol{margin:0;padding-left:22px;columns:2;column-gap:30px}
+.contents li{padding:3px 0;font:12px/1.5 Arial;break-inside:avoid}
+.infobox{float:right;width:min(310px,42%);margin:0 0 22px 24px;padding:0;box-shadow:0 8px 24px #0004}
+.info-head{background:#38202a;padding:13px;text-align:center;border-bottom:1px solid #68404b}
+.info-head strong{display:block;font:normal 20px Georgia;color:#f0c3cb}
+.info-head small{font:10px Arial;letter-spacing:2px;color:#d68a98}
+.info-row{display:grid;grid-template-columns:38% 62%;border-bottom:1px solid #332b33;font:12px/1.45 Arial}
+.info-row:last-child{border:0}
+.info-row b{padding:9px;color:#a998a3;background:#201b22;font-weight:600}
+.info-row span{padding:9px;color:#e0d5dc}
+table{border-collapse:collapse;width:100%;margin:17px 0;font:13px/1.55 Arial;background:#18161b}
+th{background:#302029;color:#edc2cb;text-align:left;font-weight:600}
+th,td{padding:11px 12px;border:1px solid #44343e;vertical-align:top}
+tr:nth-child(even) td{background:#1d1a20}
+.tag{display:inline-block;font:9px Arial;letter-spacing:1px;text-transform:uppercase;padding:4px 7px;border:1px solid #65404b;color:#dfa0aa}
+.tag.green{border-color:#345a48;color:#8bc5a5;background:#17251e}
+.tag.red{border-color:#6d3542;color:#e58a99;background:#2a171e}
+.quote{border-left:3px solid var(--red);font:italic 18px/1.6 Georgia;color:#edc6ce;background:#21171e}
+.quote small{display:block;font:11px Arial;color:#a996a1;margin-top:10px;letter-spacing:1px}
+.timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.timeline-card{margin:0;position:relative}
+.timeline-card .day{font:700 10px Arial;letter-spacing:2px;color:#d87989}
+.timeline-card h3{margin:7px 0;font-size:18px}
+.status{font:700 10px Arial;letter-spacing:1px;text-transform:uppercase}
+.status.pass{color:var(--green)}.status.fail{color:#e17c8d}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.data-box h3{margin:0 0 8px}
+.small{font:12px/1.6 Arial;color:var(--muted)}
+.callout-red{background:#291820;border:1px solid #663542;padding:15px;margin:18px 0}
+.callout-red strong{color:#e9a1ac}
+details{border:1px solid var(--line);background:#19171d;margin:10px 0;padding:12px 14px}
+summary{cursor:pointer;color:#e7b5bf;font:13px Arial}
+details p{margin-bottom:2px}
+.glossary{display:grid;grid-template-columns:180px 1fr;border-top:1px solid var(--line);padding:10px 0;gap:15px}
+.glossary b{color:#e0b0ba;font:700 12px Arial}
+.glossary span{font-size:14px}
+.footer{border-top:1px solid var(--line);margin-top:60px;padding-top:22px;color:#8e818c;font:11px/1.7 Arial}
+.backtop{position:fixed;right:20px;bottom:20px;background:#6d2b3a;color:#fff;border:0;padding:10px 13px;border-radius:3px;cursor:pointer;box-shadow:var(--shadow);display:none}
+mark{background:#6d2b3a;color:#fff;padding:0 2px}
+.hidden{display:none!important}
+body.light{--bg:#eee9ec;--panel:#fff;--panel2:#f8f3f5;--line:#d5c8ce;--text:#2b2228;--muted:#71636d;--link:#9c3448}
+body.light .topbar,body.light .sidebar{background:#f7f2f5}
+body.light .hero{background:linear-gradient(120deg,#f1dfe5,#fff)}
+body.light .hero .subtitle{color:#594852}
+body.light .navlink{color:#655761}
+body.light .navlink.active,body.light .navlink:hover{background:#f1dfe5;color:#702b3a}
+body.light .contents,body.light .infobox,body.light .data-box,body.light .quote,body.light .timeline-card,body.light details{background:#fff}
+body.light table{background:#fff}
+body.light tr:nth-child(even) td{background:#f7f2f5}
+body.light .notice{background:#f7e9ed;color:#594852}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:relative;top:auto;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:5px;overflow-x:auto;white-space:nowrap}
+ .side-label,.sidebar-note{display:none}
+ .navlink{display:inline-block;border-left:0;border-bottom:2px solid transparent;padding:8px 10px}
+ .navlink.active{border-bottom-color:var(--red)}
+ .navlink.sub{display:none}
+ .main{padding:24px 18px 60px}
+ .infobox{float:none;width:100%;margin:18px 0}
+}
+@media(max-width:560px){
+ .topbar{padding:0 13px;gap:10px}
+ .brand{font-size:11px;letter-spacing:1px}
+ .brand small{font-size:8px}
+ .searchbox{width:125px}
+ .action{padding:7px;font-size:10px}
+ .timeline,.two-col{grid-template-columns:1fr}
+ .contents ol{columns:1}
+ .glossary{grid-template-columns:1fr;gap:3px}
+ th,td{padding:8px;font-size:11px}
+}
+@media print{
+ .topbar,.sidebar,.top-actions,.backtop{display:none!important}
+ .layout{display:block}.main{max-width:none;padding:0 15px}
+ body{background:white;color:#111;font-size:11pt}
+ .hero,.contents,.infobox,.data-box,.quote,.timeline-card,details{background:white;color:#111;box-shadow:none}
+ a{color:#333;text-decoration:none}
+ h2,h3{color:#111;break-after:avoid}
+ table{background:white;color:#111}
+ th{background:#eee;color:#111}
+ td,th{border:1px solid #aaa}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brandmark"><span>R</span></div>
+  <div class="brand">THE RONOVA ARCHIVE<small>AVEN KALLISTO · CLASSIFIED LORE</small></div>
+  <div class="top-actions">
+    <input class="searchbox" id="search" type="search" placeholder="Cari dalam arsip..." aria-label="Cari dalam arsip">
+    <button class="action" id="themeBtn">LIGHT / DARK</button>
+    <button class="action" onclick="window.print()">PRINT</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="side-label">Archive navigation</div>
+  <a class="navlink active" href="#overview">Overview</a>
+  <a class="navlink" href="#identity">01 · Identity</a>
+  <a class="navlink sub" href="#bird">Bird of the Night</a>
+  <a class="navlink sub" href="#ronova">Ronova Version</a>
+  <a class="navlink" href="#takeover">02 · The Takeover</a>
+  <a class="navlink" href="#nature">03 · Nature of Ronova</a>
+  <a class="navlink" href="#mechanism">04 · Temptation System</a>
+  <a class="navlink" href="#trial">05 · Seven-Day Trial</a>
+  <a class="navlink" href="#classification">06 · Subject Classification</a>
+  <a class="navlink" href="#signal">07 · The False Signal</a>
+  <a class="navlink" href="#transformation">08 · Crimson Transformation</a>
+  <a class="navlink" href="#verdict">09 · The Verdict</a>
+  <a class="navlink" href="#ethics">10 · Roleplay Boundaries</a>
+  <a class="navlink" href="#glossary">11 · Glossary</a>
+  <a class="navlink" href="#declaration">12 · Final Declaration</a>
+  <div class="sidebar-note">ARCHIVE STATUS: OPEN<br>DOCUMENT TYPE: FICTIONAL LORE<br>SUBJECT: AVEN KALLISTO / RONOVA<br>REVISION: 01.0</div>
+</aside>
+
+<main class="main" id="top">
+<div class="breadcrumb">ARCHIVE INDEX / ENTITIES / AVEN KALLISTO / RONOVA VERSION</div>
+<section class="hero" id="overview">
+  <div class="kicker">Classified identity dossier · No. 0001</div>
+  <h1>Aven Kallisto:<br><span style="color:#d66b7c">The Ronova Archive</span></h1>
+  <div class="subtitle">An independent roleplay mythology about identity, temptation, psychological games, and the quiet transformation of an existence once known as Bird of the Night.</div>
+  <div class="hero-meta">
+    <span class="pill">Fictional universe</span><span class="pill">Ronova interpretation</span><span class="pill">Crimson archive</span><span class="pill">Seven-day trial</span>
+  </div>
+</section>
+
+<div class="notice"><strong>Catatan dokumentasi:</strong> Arsip ini mendokumentasikan lore roleplay orisinal Aven Kallisto versi Ronova. Interpretasi Ronova di sini merupakan kreasi roleplay, bukan klaim tentang canon resmi Genshin Impact. Istilah “korban”, “penghasut”, dan “permainan” merujuk pada peran fiksi dalam cerita.</div>
+
+<div class="infobox">
+  <div class="info-head"><strong>AVEN KALLISTO</strong><small>THE RONOVA VERSION</small></div>
+  <div class="info-row"><b>Nama</b><span>Aven Kallisto</span></div>
+  <div class="info-row"><b>Manifestasi</b><span>Ronova Version</span></div>
+  <div class="info-row"><b>Identitas terdahulu</b><span>Bird of the Night</span></div>
+  <div class="info-row"><b>Representasi awal</b><span>Kang Taehyun</span></div>
+  <div class="info-row"><b>Representasi baru</b><span>Choi Soobin</span></div>
+  <div class="info-row"><b>Palet identitas</b><span>Crimson red · Black</span></div>
+  <div class="info-row"><b>Metode utama</b><span>Temptation & psychological roleplay</span></div>
+  <div class="info-row"><b>Periode pengujian</b><span>Seven days</span></div>
+  <div class="info-row"><b>Status</b><span><span class="tag red">Dominant identity</span></span></div>
+</div>
+
+<p class="lead">Aven Kallisto versi Ronova adalah interpretasi karakter roleplay yang menjadikan godaan sebagai pusat kekuasaan. Ia tidak mengandalkan ancaman terbuka. Ia hadir melalui interaksi yang tampak wajar, membangun rasa ingin tahu, lalu menguji apakah seseorang mampu menjaga batas dan kendali dirinya.</p>
+
+<p>Konsep utama arsip ini berangkat dari sebuah perubahan identitas: Aven yang dahulu dikenal sebagai <em>Bird of the Night</em> tidak lagi menjadi persona yang tampil di hadapan publik. Sebuah versi baru mengambil alih panggung, membawa nama yang sama, tetapi memperkenalkan watak, simbol, dan aturan permainan yang berbeda.</p>
+
+<div class="quote">“Not every death begins with a final breath. Some begin with a temptation.”<small>— THE RONOVA ARCHIVE · CENTRAL MOTTO</small></div>
+
+<div class="contents">
+  <div class="contents-title">Daftar isi</div>
+  <ol>
+    <li><a href="#identity">Dua identitas Aven</a></li>
+    <li><a href="#takeover">Peristiwa pengambilalihan</a></li>
+    <li><a href="#nature">Hakikat Ronova</a></li>
+    <li><a href="#mechanism">Mekanisme godaan</a></li>
+    <li><a href="#trial">Ujian tujuh hari</a></li>
+    <li><a href="#classification">Klasifikasi subjek</a></li>
+    <li><a href="#signal">Sinyal ON TS</a></li>
+    <li><a href="#transformation">Transformasi crimson</a></li>
+    <li><a href="#verdict">Keputusan akhir</a></li>
+    <li><a href="#ethics">Batas roleplay</a></li>
+    <li><a href="#glossary">Glosarium</a></li>
+    <li><a href="#declaration">Deklarasi Ronova</a></li>
+  </ol>
+</div>
+
+<section id="identity">
+<h2><span class="num">01</span>Dua Identitas Aven Kallisto</h2>
+<p>Nama Aven Kallisto merujuk pada dua persona yang memiliki kesinambungan nama, tetapi berbeda dalam representasi dan arah karakter. Untuk memahami versi Ronova, perbedaan keduanya harus dibaca sebagai fondasi utama lore.</p>
+
+<h3 id="bird">1.1 Aven Kallisto — Bird of the Night</h3>
+<p>Bird of the Night merupakan identitas asli Aven Kallisto. Persona ini adalah versi yang lebih dahulu dikenal dan menjadi dasar sejarah karakter sebelum munculnya interpretasi Ronova.</p>
+<table>
+<tr><th>Elemen</th><th>Keterangan</th></tr>
+<tr><td>Nama persona</td><td>Aven Kallisto — Bird of the Night</td></tr>
+<tr><td>Character representation</td><td>Kang Taehyun</td></tr>
+<tr><td>Fungsi dalam lore</td><td>Identitas awal dan asal-usul persona Aven</td></tr>
+<tr><td>Simbol</td><td>Burung malam, kegelapan, dan identitas terdahulu</td></tr>
+<tr><td>Status naratif</td><td>Tersisih setelah pengambilalihan oleh versi Ronova</td></tr>
+</table>
+<p>Bird of the Night bukan sekadar label dekoratif. Dalam sejarah karakter, nama tersebut menandai fase Aven sebelum perubahan besar. Ia adalah titik asal yang membuat transformasi berikutnya memiliki makna: sesuatu yang pernah menjadi pusat identitas kini hanya tersisa sebagai jejak.</p>
+<p>Karena itu, penyebutan Bird of the Night dalam arsip versi Ronova selalu membawa konotasi masa lalu. Ia bukan persona yang sedang memegang kendali atas profil, melainkan identitas yang keberadaannya telah digeser oleh narasi baru.</p>
+
+<h3 id="ronova">1.2 Aven Kallisto — Ronova Version</h3>
+<p>Ronova Version adalah persona dominan yang menggunakan nama Aven Kallisto setelah perubahan konsep. Versi ini mengadopsi tema Ronova sebagai prinsip kematian, tetapi mengembangkan interpretasi mandiri: kekuasaan tidak diperlihatkan melalui kekuatan fisik, melainkan melalui godaan dan permainan psikologis dalam interaksi roleplay.</p>
+<table>
+<tr><th>Elemen</th><th>Keterangan</th></tr>
+<tr><td>Nama persona</td><td>Aven Kallisto — Ronova Version</td></tr>
+<tr><td>Character representation</td><td>Choi Soobin</td></tr>
+<tr><td>Fungsi dalam lore</td><td>Identitas baru yang mengambil alih peran publik Aven</td></tr>
+<tr><td>Warna utama</td><td>Merah menyala dan hitam</td></tr>
+<tr><td>Metode</td><td>Godaan, pendekatan, rasa penasaran, dan ujian keteguhan</td></tr>
+<tr><td>Status naratif</td><td>Aktif dan dominan</td></tr>
+</table>
+<p>Perubahan character representation dari Kang Taehyun menjadi Choi Soobin berfungsi sebagai penanda visual yang jelas. Bagi pengikut roleplay, perubahan ini menunjukkan bahwa persona yang tampil sekarang bukan lagi Bird of the Night dalam bentuk sebelumnya.</p>
+<div class="callout-red"><strong>Prinsip identitas:</strong> Nama Aven Kallisto tetap dipertahankan, tetapi makna persona di balik nama itu telah berubah. Kesinambungan nama tidak berarti kesinambungan karakter.</div>
+</section>
+
+<section id="takeover">
+<h2><span class="num">02</span>The Takeover — Pengambilalihan Identitas</h2>
+<p>Dalam kronologi fiksi ini, perubahan Aven bukan pergantian estetika biasa. Ia dipahami sebagai peristiwa pengambilalihan: Ronova Version muncul sebagai kekuatan naratif yang menempati ruang identitas yang sebelumnya dimiliki Bird of the Night.</p>
+<h3>2.1 Sebelum perubahan</h3>
+<p>Pada fase awal, Aven dikenal melalui persona Bird of the Night dan representasi Kang Taehyun. Nama, tampilan, dan simbol yang melekat pada profil membangun pengenalan publik terhadap identitas tersebut.</p>
+<h3>2.2 Munculnya persona Ronova</h3>
+<p>Ronova Version kemudian diperkenalkan sebagai interpretasi baru. Ia membawa tema kematian dan ketakterhindaran, tetapi memusatkan metode karakternya pada godaan. Alih-alih mengumumkan dirinya sebagai ancaman, ia tampil sebagai sosok yang dapat didekati dan diajak berinteraksi.</p>
+<h3>2.3 Setelah pengambilalihan</h3>
+<p>Setelah perubahan, persona Ronova menjadi identitas yang terlihat dan aktif. Character representation berubah, warna profil menjadi merah, dan penanda ON TS tetap dibiarkan muncul sebagai sisa tampilan lama. Dengan begitu, perubahan berlangsung dalam dua lapisan: transformasi yang tampak jelas bagi yang memperhatikan, dan kesinambungan semu bagi mereka yang hanya melihat penanda lama.</p>
+<h3>2.4 Makna naratif</h3>
+<p>Pengambilalihan menciptakan konflik antara identitas publik dan sejarah tersembunyi. Orang yang baru mengenal Aven mungkin menganggap persona Ronova sebagai satu-satunya versi yang pernah ada. Orang yang mengenal Bird of the Night dapat melihat perubahan itu sebagai sesuatu yang ganjil, terutama karena masih ada tanda lama yang dipertahankan.</p>
+</section>
+
+<section id="nature">
+<h2><span class="num">03</span>The Nature of Ronova — Hakikat Sang Penghasut</h2>
+<p>Ronova dalam roleplay ini merupakan sosok penghasut yang menguji batas keteguhan orang lain. Ia tidak harus tampak kejam atau agresif. Justru daya tarik utamanya terletak pada kontras antara penampilan yang tenang dan maksud permainan yang tersembunyi di balik interaksi.</p>
+<h3>3.1 Godaan sebagai kekuatan</h3>
+<p>Godaan adalah cara Ronova mengundang seseorang untuk mendekat. Godaan dapat berbentuk perhatian, percakapan yang intens, pujian, misteri, atau suasana hubungan yang terasa istimewa. Dalam narasi, semua itu menjadi unsur ujian: apakah seseorang tetap sadar akan batas dirinya, atau mulai mengikuti alur permainan tanpa memikirkannya?</p>
+<h3>3.2 Kematian sebagai metafora</h3>
+<p>Hubungan Ronova dengan kematian lebih bersifat simbolis dalam konsep ini. “Kematian” dapat dibaca sebagai hilangnya kewaspadaan, berakhirnya kendali atas pilihan, atau runtuhnya jarak antara seseorang dan permainan yang sedang berlangsung. Dengan demikian, ancaman Ronova tidak perlu diwujudkan sebagai bahaya fisik.</p>
+<h3>3.3 Kepribadian dan perilaku</h3>
+<ul>
+<li><strong>Tenang:</strong> tidak perlu meninggikan suara untuk menunjukkan kuasa.</li>
+<li><strong>Persuasif:</strong> membangun ketertarikan melalui komunikasi.</li>
+<li><strong>Misterius:</strong> tidak menjelaskan seluruh maksudnya sejak awal.</li>
+<li><strong>Observatif:</strong> memperhatikan respons dan batas yang ditetapkan target.</li>
+<li><strong>Selektif:</strong> tidak semua orang harus menjadi bagian dari permainan.</li>
+<li><strong>Kontras:</strong> dapat terlihat ramah, tetapi tetap membawa persona penghasut.</li>
+</ul>
+<h3>3.4 Batas kekuasaan</h3>
+<p>Ronova adalah karakter roleplay, bukan entitas yang benar-benar dapat mengendalikan pikiran atau perasaan orang lain. Keberhasilan permainan ditentukan oleh kesepakatan, partisipasi, dan interpretasi dalam cerita. Hal ini menjaga konsep tetap dramatis tanpa mengaburkan batas antara fiksi dan interaksi nyata.</p>
+</section>
+
+<section id="mechanism">
+<h2><span class="num">04</span>The Temptation System — Mekanisme Godaan</h2>
+<p>Sistem godaan menjelaskan bagaimana Ronova membangun sebuah permainan naratif. Permainan tidak dimulai dengan deklarasi terbuka bahwa seseorang sedang diuji. Ia berkembang melalui interaksi yang perlahan memperoleh makna dalam cerita.</p>
+<div class="two-col">
+ <div class="data-box"><h3>01 · Temptation</h3><p>Godaan menjadi pintu masuk. Ronova menghadirkan alasan untuk berinteraksi dan membuat seseorang tertarik untuk mengenalnya.</p></div>
+ <div class="data-box"><h3>02 · Curiosity</h3><p>Rasa ingin tahu tumbuh ketika interaksi terasa berbeda dari percakapan biasa. Target mulai ingin memahami persona Ronova.</p></div>
+ <div class="data-box"><h3>03 · Attachment</h3><p>Dalam alur cerita, kedekatan dapat terbentuk. Seseorang mungkin mulai menantikan percakapan atau menganggap interaksi itu penting.</p></div>
+ <div class="data-box"><h3>04 · Awareness</h3><p>Ujian sesungguhnya adalah kesadaran: apakah target mengenali permainan, menjaga batas, dan menentukan pilihannya sendiri?</p></div>
+</div>
+<h3>4.1 Godaan bukan paksaan</h3>
+<p>Karakter Ronova dapat mengundang, menggoda, dan menguji, tetapi keputusan tetap berada pada pemain yang memerankan target. Dalam lore, Ronova memperoleh “kemenangan” ketika target terlena. Dalam praktik roleplay, hasil tersebut harus tetap menjadi bagian dari permainan yang disetujui, bukan tekanan emosional di luar cerita.</p>
+<h3>4.2 Tanda-tanda perkembangan naratif</h3>
+<ul>
+<li>Target mulai mengenali pola komunikasi Ronova.</li>
+<li>Target menunjukkan rasa penasaran terhadap identitas dan maksud Ronova.</li>
+<li>Interaksi menjadi bagian dari alur cerita yang disepakati.</li>
+<li>Target memilih untuk melanjutkan, menghentikan, atau mengubah arah permainan.</li>
+</ul>
+<div class="notice">Tidak ada respons tunggal yang otomatis membuktikan seseorang “jatuh”. Perasaan, keramahan, atau aktivitas membalas pesan di dunia nyata tidak boleh diperlakukan sebagai bukti bahwa seseorang telah kalah dalam permainan.</div>
+</section>
+
+<section id="trial">
+<h2><span class="num">05</span>The Seven-Day Trial — Ujian Tujuh Hari</h2>
+<p>Tujuh hari merupakan periode simbolis yang digunakan Ronova untuk menguji ketahanan target terhadap godaan. Setiap hari mewakili tahap perkembangan cerita, bukan kewajiban untuk terus berinteraksi atau membalas pesan. Target yang memilih jeda tetap berhak atas batas pribadinya.</p>
+<div class="timeline">
+ <article class="timeline-card"><div class="day">DAY 01 · THE FIRST ENCOUNTER</div><h3>Pertemuan Pertama</h3><p>Ronova memperkenalkan diri dan membuka percakapan. Pada tahap ini, interaksi masih dapat terlihat biasa dan belum tentu dipahami sebagai bagian dari ujian.</p></article>
+ <article class="timeline-card"><div class="day">DAY 02 · THE INVITATION</div><h3>Undangan</h3><p>Rasa ingin tahu mulai dibangun. Ronova memperlihatkan sisi persona yang menarik untuk dikenal, sementara target mulai memahami nuansa permainan.</p></article>
+ <article class="timeline-card"><div class="day">DAY 03 · GROWING CURIOSITY</div><h3>Rasa Penasaran</h3><p>Interaksi memperoleh kesinambungan. Target dapat mulai mengenali gaya bicara, simbol, atau misteri yang melekat pada Ronova.</p></article>
+ <article class="timeline-card"><div class="day">DAY 04 · THE ATTACHMENT</div><h3>Keterikatan</h3><p>Dalam narasi, kedekatan menjadi tema utama. Tahap ini menguji apakah target mampu membedakan ketertarikan dalam cerita dan batas kehidupan pribadi.</p></article>
+ <article class="timeline-card"><div class="day">DAY 05 · THE TEMPTATION</div><h3>Godaan</h3><p>Ronova menghadirkan ujian yang lebih jelas. Target dihadapkan pada pilihan untuk mengikuti alur fiksi atau mempertahankan jarak.</p></article>
+ <article class="timeline-card"><div class="day">DAY 06 · FINAL RESISTANCE</div><h3>Pertahanan Terakhir</h3><p>Menjelang akhir periode, cerita menekankan keteguhan dan kesadaran. Tidak ada kewajiban bagi target untuk membuktikan sesuatu di luar kesepakatan roleplay.</p></article>
+ <article class="timeline-card"><div class="day">DAY 07 · THE VERDICT</div><h3>Keputusan</h3><p>Periode tujuh hari berakhir. Dalam cerita, Ronova menetapkan hasil: Uncorrupted atau Fallen, sesuai alur yang disepakati para pemain.</p></article>
+</div>
+<h3>5.1 Prinsip penilaian</h3>
+<table>
+<tr><th>Aspek</th><th>Makna dalam cerita</th><th>Batas interpretasi</th></tr>
+<tr><td>Kesadaran</td><td>Mampu mengenali adanya permainan</td><td>Bukan membaca pikiran pemain</td></tr>
+<tr><td>Keteguhan</td><td>Mempertahankan pilihan dan batas</td><td>Bukan menolak semua bentuk keramahan</td></tr>
+<tr><td>Partisipasi</td><td>Melanjutkan alur secara sukarela</td><td>Bukan kewajiban membalas pesan</td></tr>
+<tr><td>Keputusan</td><td>Hasil naratif pada hari ketujuh</td><td>Dapat dibicarakan dan diubah bersama</td></tr>
+</table>
+</section>
+
+<section id="classification">
+<h2><span class="num">06</span>Subject Classification — Klasifikasi Subjek</h2>
+<p>Istilah klasifikasi digunakan sebagai sistem arsip untuk membedakan posisi seseorang dalam alur Ronova. Kategori ini bukan label permanen bagi pribadi pemain; statusnya hanya berlaku dalam narasi yang sedang dimainkan.</p>
+<table>
+<tr><th>Kode</th><th>Klasifikasi</th><th>Definisi</th><th>Status naratif</th></tr>
+<tr><td>SUB-01</td><td><strong>The Observed</strong></td><td>Individu yang mulai diperhatikan atau dikenali oleh Ronova.</td><td><span class="tag">Initial</span></td></tr>
+<tr><td>SUB-02</td><td><strong>The Marked</strong></td><td>Individu yang dipilih sebagai subjek dalam permainan godaan.</td><td><span class="tag red">Selected</span></td></tr>
+<tr><td>SUB-03</td><td><strong>The Tempted</strong></td><td>Subjek yang telah memasuki tahap godaan dalam alur cerita.</td><td><span class="tag">In trial</span></td></tr>
+<tr><td>SUB-04</td><td><strong>The Fallen</strong></td><td>Subjek yang dalam cerita terlena dan dinyatakan gagal dalam ujian.</td><td><span class="tag red">Failed</span></td></tr>
+<tr><td>SUB-05</td><td><strong>The Uncorrupted</strong></td><td>Subjek yang berhasil melewati tujuh hari tanpa menyerahkan kendali pada permainan.</td><td><span class="tag green">Passed</span></td></tr>
+<tr><td>SUB-06</td><td><strong>The Chosen</strong></td><td>Individu yang memperoleh kedekatan atau kepercayaan khusus setelah dinyatakan lulus.</td><td><span class="tag green">Trusted</span></td></tr>
+</table>
+<h3>6.1 The Marked</h3>
+<p><em>The Marked</em> adalah sebutan utama bagi target yang telah dipilih. Tanda tersebut bukan tanda fisik, kutukan, atau klaim bahwa Ronova mempunyai kuasa nyata atas seseorang. Ia adalah simbol bahwa individu tersebut menjadi pusat satu alur roleplay.</p>
+<h3>6.2 The Fallen</h3>
+<p>The Fallen adalah istilah dramatis bagi target yang dalam cerita telah terlena oleh godaan. Ciri khas naratifnya adalah ketidaksadaran: karakter tersebut tidak memahami bahwa interaksi yang dialaminya merupakan bagian dari permainan Ronova. Namun, pemain tetap mengetahui konteks roleplay dan dapat menyepakati bagaimana adegan itu digambarkan.</p>
+<h3>6.3 The Uncorrupted dan The Chosen</h3>
+<p>The Uncorrupted berhasil melewati ujian tujuh hari. Kelulusan membuka kemungkinan hubungan yang berbeda: mereka tidak lagi diposisikan sebagai target, melainkan dapat menjadi teman dekat Aven. The Chosen dapat digunakan sebagai gelar kehormatan bagi individu yang memperoleh kepercayaan khusus tersebut.</p>
+</section>
+
+<section id="signal">
+<h2><span class="num">07</span>The False Signal — Misteri ON TS</h2>
+<p>ON TS adalah penanda yang dipertahankan setelah perubahan identitas Aven. Bagi orang yang mengenal persona lama, tanda ini dapat menimbulkan kesan bahwa Bird of the Night masih baik-baik saja dan masih memiliki tempat dalam identitas yang terlihat di publik.</p>
+<h3>7.1 Makna yang terlihat</h3>
+<p>Dari sudut pandang luar, ON TS tampak seperti sinyal bahwa identitas lama masih berjalan. Penanda itu dapat dibaca sebagai kesinambungan, kebiasaan, atau informasi status yang tidak berubah.</p>
+<h3>7.2 Makna tersembunyi</h3>
+<p>Dalam lore Ronova, ON TS bukan bukti bahwa Bird of the Night masih memegang kendali. Penanda itu hanya sisa dari tampilan terdahulu yang sengaja dibiarkan. Ia menjadi simbol perbedaan antara apa yang dilihat orang dan apa yang sebenarnya terjadi dalam cerita.</p>
+<div class="two-col">
+ <div class="data-box"><h3>PUBLIC INTERPRETATION</h3><p>“Bird of the Night masih baik-baik saja.”</p><span class="tag">Visible meaning</span></div>
+ <div class="data-box"><h3>HIDDEN INTERPRETATION</h3><p>“Identitas lama tidak lagi memegang kendali.”</p><span class="tag red">Secret meaning</span></div>
+</div>
+<h3>7.3 Fungsi simbolis</h3>
+<p>ON TS menjadi <em>false signal</em>: penanda yang terlihat normal, tetapi tidak lagi mewakili keadaan yang sesungguhnya. Ia mempertahankan jejak sejarah Aven sekaligus mempertegas bahwa persona baru telah mengambil alih ruang publik.</p>
+<div class="quote">“The signal remains. The one it once represented does not.”<small>— NOTE ON THE FALSE SIGNAL</small></div>
+</section>
+
+<section id="transformation">
+<h2><span class="num">08</span>The Crimson Transformation — Transformasi Merah</h2>
+<p>Perubahan tampilan profil menjadi merah menyala merupakan deklarasi visual bahwa Aven telah memasuki fase baru. Warna tersebut menjadi identitas Ronova Version dan membedakannya dari citra Bird of the Night.</p>
+<table>
+<tr><th>Elemen visual</th><th>Makna simbolis</th></tr>
+<tr><td><strong>Crimson red</strong></td><td>Dominasi, godaan, bahaya, dan intensitas persona baru.</td></tr>
+<tr><td><strong>Black</strong></td><td>Rahasia, ruang tersembunyi, dan sisa masa lalu.</td></tr>
+<tr><td><strong>Red glow</strong></td><td>Kehadiran Ronova yang terasa kuat dan sulit diabaikan.</td></tr>
+<tr><td><strong>Kontras terang-gelap</strong></td><td>Pertentangan antara identitas yang terlihat dan sejarah yang disembunyikan.</td></tr>
+</table>
+<h3>8.1 Pergantian character representation</h3>
+<p>Perubahan dari Kang Taehyun ke Choi Soobin menandai transisi visual yang tegas. Dalam dokumentasi roleplay, character representation merupakan wajah atau referensi visual persona, bukan bukti bahwa sosok yang direpresentasikan adalah karakter fiksi tersebut secara literal.</p>
+<h3>8.2 Konsistensi estetika</h3>
+<p>Untuk mempertahankan identitas visual, elemen merah sebaiknya digunakan sebagai aksen utama: judul, garis pemisah, label klasifikasi, dan penanda status. Hitam atau arang menjadi latar yang menahan intensitas warna tersebut. Hasilnya adalah kesan arsip yang elegan, bukan sekadar tampilan merah yang memenuhi seluruh halaman.</p>
+</section>
+
+<section id="verdict">
+<h2><span class="num">09</span>The Verdict — Hasil Akhir Permainan</h2>
+<p>Setelah tujuh hari, alur permainan mencapai keputusan. Terdapat dua hasil utama, dengan satu kemungkinan perkembangan lanjutan bagi mereka yang berhasil melewati ujian.</p>
+<div class="two-col">
+ <div class="data-box"><span class="status pass">PASS · SUCCESSFUL</span><h3>The Uncorrupted</h3><p>Subjek dinyatakan berhasil mempertahankan keteguhan selama periode ujian. Ia tidak terlena dalam permainan godaan menurut aturan cerita.</p><ul><li>Ujian tujuh hari selesai.</li><li>Status target berakhir.</li><li>Terbuka kesempatan menjadi teman dekat Aven.</li></ul></div>
+ <div class="data-box"><span class="status fail">FAIL · FALLEN</span><h3>The Fallen</h3><p>Subjek dinyatakan gagal dalam ujian karena dalam alur cerita telah terlena oleh godaan Ronova.</p><ul><li>Permainan dinyatakan berhasil oleh Ronova.</li><li>Karakter target tidak menyadari permainan tersebut dalam cerita.</li><li>Statusnya menjadi bagian dari catatan The Fallen.</li></ul></div>
+</div>
+<h3>9.1 Keistimewaan kelulusan</h3>
+<p>Kelulusan tidak berarti seseorang harus membuktikan bahwa dirinya tidak memiliki perasaan atau tidak dapat tertarik kepada siapa pun. Makna kelulusan adalah kemampuan menjaga pilihan secara sadar. Ronova menghargai individu yang dapat berinteraksi tanpa kehilangan kendali atas batasnya sendiri.</p>
+<h3>9.2 Nasib The Fallen</h3>
+<p>Dalam versi dasar lore, The Fallen tetap tercatat sebagai subjek yang berhasil dipengaruhi oleh permainan. Detail apakah Ronova akan terus berinteraksi, meninggalkan subjek, atau mempertahankan statusnya sebagai catatan permanen dapat ditetapkan sebagai bab lanjutan sesuai perkembangan cerita.</p>
+</section>
+
+<section id="ethics">
+<h2><span class="num">10</span>Roleplay Boundaries — Batas antara Fiksi dan Nyata</h2>
+<p>Konsep Ronova menggunakan manipulasi dan godaan sebagai tema fiksi. Agar permainan tetap menarik dan aman bagi semua pemain, batas antara karakter dan pemain perlu dipertahankan dengan jelas.</p>
+<ul>
+<li><strong>Persetujuan:</strong> pemain boleh menerima, menolak, atau menghentikan alur roleplay kapan saja.</li>
+<li><strong>Privasi:</strong> informasi pribadi dan percakapan di luar roleplay tidak menjadi bahan permainan tanpa izin.</li>
+<li><strong>Batas emosional:</strong> jangan menggunakan kerentanan nyata seseorang sebagai alat untuk memaksakan alur.</li>
+<li><strong>Keputusan sukarela:</strong> status The Fallen atau The Uncorrupted adalah hasil cerita, bukan penilaian terhadap nilai diri seseorang.</li>
+<li><strong>Jeda dan keluar:</strong> pemain dapat mengambil jeda atau meninggalkan permainan tanpa konsekuensi di luar cerita.</li>
+</ul>
+<div class="notice">Kekuatan karakter Ronova justru akan terasa lebih meyakinkan jika pemain di balik setiap karakter tetap memiliki kendali penuh atas partisipasinya.</div>
+</section>
+
+<section id="glossary">
+<h2><span class="num">11</span>Glossary — Glosarium Arsip</h2>
+<div class="glossary"><b>Aven Kallisto</b><span>Nama persona utama yang memiliki dua fase identitas dalam lore.</span></div>
+<div class="glossary"><b>Bird of the Night</b><span>Identitas asli Aven sebelum munculnya versi Ronova.</span></div>
+<div class="glossary"><b>Ronova Version</b><span>Persona baru yang mengambil alih peran publik Aven dan berpusat pada godaan.</span></div>
+<div class="glossary"><b>The Takeover</b><span>Peristiwa fiksi ketika identitas Ronova menjadi persona dominan.</span></div>
+<div class="glossary"><b>Temptation</b><span>Godaan yang menjadi metode utama permainan Ronova.</span></div>
+<div class="glossary"><b>The Marked</b><span>Subjek yang telah dipilih untuk menjadi target alur permainan.</span></div>
+<div class="glossary"><b>The Fallen</b><span>Subjek yang dinyatakan terlena dan gagal dalam ujian menurut cerita.</span></div>
+<div class="glossary"><b>The Uncorrupted</b><span>Subjek yang berhasil melewati ujian tujuh hari.</span></div>
+<div class="glossary"><b>The Chosen</b><span>Gelar bagi individu yang memperoleh kepercayaan khusus setelah lulus.</span></div>
+<div class="glossary"><b>ON TS</b><span>Penanda lama yang tetap terlihat, tetapi tidak lagi menandakan kendali Bird of the Night.</span></div>
+<div class="glossary"><b>False Signal</b><span>Sinyal yang memberi kesan keadaan lama masih berlangsung meski maknanya telah berubah.</span></div>
+<div class="glossary"><b>Crimson Transformation</b><span>Perubahan estetika merah-hitam yang menandai persona Ronova.</span></div>
+<div class="glossary"><b>Seven-Day Trial</b><span>Periode tujuh hari untuk menentukan hasil permainan godaan.</span></div>
+</section>
+
+<section id="declaration">
+<h2><span class="num">12</span>Final Declaration — Deklarasi Ronova</h2>
+<div class="quote">“I do not need to force you to fall. I only need to show you a reason to surrender.”<small>— AVEN KALLISTO · RONOVA VERSION</small></div>
+<p><em>“Aku tidak perlu memaksamu untuk jatuh. Aku hanya perlu menunjukkan alasan agar kau menyerah.”</em></p>
+<p>Seven days. That is all I ask. Resist my temptation, and you may earn a place beside me. But should you surrender to it, you may never realize when the game truly began.</p>
+<p><em>Tujuh hari. Hanya itu yang kuminta. Lawan godaanku, dan kau mungkin mendapatkan tempat di sisiku. Namun, jika kau menyerah kepadanya, kau mungkin tidak akan pernah menyadari kapan permainan itu sebenarnya dimulai.</em></p>
+<div class="callout-red">
+<strong>THE FINAL PRINCIPLE</strong>
+<p style="font-size:19px;margin:8px 0 2px;color:#f0c6ce">DEATH DOES NOT TEMPT YOU TO DIE.<br>IT TEMPTS YOU TO FORGET THAT YOU ARE PLAYING.</p>
+<p class="small">Kematian tidak menggodamu untuk mati. Ia menggodamu agar lupa bahwa kau sedang bermain.</p>
+</div>
+</section>
+
+<footer class="footer">
+  <strong>THE RONOVA ARCHIVE</strong><br>
+  A fictional roleplay encyclopedia · Aven Kallisto universe<br>
+  Document classification: Lore / Character mythology · Edition 01.0<br>
+  This archive is an original roleplay interpretation and is not an official Genshin Impact publication.<br>
+  <a href="#top">Return to the beginning ↑</a>
+</footer>
+</main>
+</div>
+<button class="backtop" id="backtop" aria-label="Kembali ke atas">↑ TOP</button>
+
+<script>
+const themeBtn=document.getElementById('themeBtn');
+themeBtn.addEventListener('click',()=>{document.body.classList.toggle('light');});
+const links=[...document.querySelectorAll('.navlink')];
+const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));
+  }
+ });
+},{rootMargin:'-18% 0px -72% 0px'});
+sections.forEach(s=>observer.observe(s));
+const search=document.getElementById('search');
+search.addEventListener('keydown',e=>{
+ if(e.key==='Enter'){
+  const q=search.value.trim().toLowerCase();
+  if(!q)return;
+  const all=[...document.querySelectorAll('main h2, main h3, main p, main td, main li, main .glossary')];
+  const match=all.find(el=>el.textContent.toLowerCase().includes(q));
+  if(match){match.scrollIntoView({behavior:'smooth',block:'center'});match.animate([{background:'#713040'},{background:'transparent'}],{duration:1500});}
+  else{search.placeholder='Tidak ditemukan dalam arsip';setTimeout(()=>search.placeholder='Cari dalam arsip...',1800);}
+ }
+});
+const backtop=document.getElementById('backtop');
+window.addEventListener('scroll',()=>{backtop.style.display=window.scrollY>500?'block':'none'});
+backtop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>
