@@ -74,7 +74,7 @@
       mask-image:linear-gradient(#000 68%,transparent 100%);
       -webkit-mask-image:linear-gradient(#000 68%,transparent 100%);
     }
-    .intro-content { position:relative; z-index:2; width:min(650px,90vw); text-align:center; margin-top:16vh; padding:30px 20px; }
+    .intro-content { position:relative; z-index:2; width:min(650px,90vw); max-height:100svh; overflow-y:auto; text-align:center; margin-top:0; padding:clamp(18px,3vh,30px) 20px; }
     .intro-mark { display:flex; justify-content:center; align-items:center; gap:14px; margin-bottom:24px; color:#c45a70; }
     .intro-mark span { width:48px; height:1px; background:linear-gradient(90deg,transparent,#c45a70); }
     .intro-mark span:last-child { transform:rotate(180deg); }
@@ -92,7 +92,7 @@
     .choice:hover { background:linear-gradient(135deg,rgba(170,16,48,.7),rgba(37,4,13,.9)); box-shadow:0 0 28px rgba(235,30,69,.18); transform:translateY(-2px); }
     .answer-reveal { max-width:520px; margin:22px auto 0; color:#e9b5bf; font:italic 1.25rem/1.5 var(--serif); opacity:0; transform:translateY(10px); transition:.7s; }
     .answer-reveal.show { opacity:1; transform:none; }
-    .enter-btn { margin-top:24px; padding:13px 28px; border:0; background:transparent; color:#ff9aad; cursor:pointer; letter-spacing:.25em; font-size:.65rem; text-transform:uppercase; border-bottom:1px solid #9d344c; transition:.3s; }
+    .enter-btn { margin-top:14px; padding:13px 28px; border:0; background:transparent; color:#ff9aad; cursor:pointer; letter-spacing:.25em; font-size:.65rem; text-transform:uppercase; border-bottom:1px solid #9d344c; transition:.3s; }
     .enter-btn:hover { color:white; letter-spacing:.34em; text-shadow:0 0 14px var(--glow); }
 
     /* Cinematic Ronova intro */
@@ -182,6 +182,8 @@
     .decree h2 em { color:#e84a6b; font-style:normal; }
     .decree p { color:#a97883; font:italic 1.1rem var(--serif); }
     footer { text-align:center; padding:30px 20px 50px; color:#71404b; font-size:.57rem; letter-spacing:.23em; text-transform:uppercase; }
+    .wikipedia-btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; margin-top:22px; padding:13px 24px; border:1px solid rgba(214,70,99,.48); color:#e9b0bc; background:linear-gradient(120deg,rgba(91,9,27,.62),rgba(15,3,7,.82)); text-decoration:none; font-size:.62rem; letter-spacing:.2em; transition:.3s; }
+    .wikipedia-btn:hover { color:#fff; border-color:#df5575; box-shadow:0 0 25px rgba(235,30,69,.2); transform:translateY(-2px); }
     /* Floating eye + prophecy */
     .eye-trigger { position:fixed; z-index:30; right:24px; bottom:24px; width:82px; height:82px; border:0; padding:0; background:transparent; cursor:pointer; filter:drop-shadow(0 0 16px rgba(240,22,64,.42)); transition:.3s; }
     .eye-trigger:hover { transform:scale(1.08); filter:drop-shadow(0 0 24px rgba(255,35,78,.75)); }
@@ -342,7 +344,11 @@
       <div style="width:100px;margin:35px auto 0" class="fine-line"></div>
     </section>
 
-    <footer>THE FINAL DECREE · A.K. ARCHIVE · ALL FATES RETURN TO SILENCE</footer>
+    <footer>
+      THE FINAL DECREE · A.K. ARCHIVE · ALL FATES RETURN TO SILENCE
+      <br>
+      <a class="wikipedia-btn" href="wikipedia.html">OPEN WIKIPEDIA <span aria-hidden="true">↗</span></a>
+    </footer>
   </main>
 
   <div class="eye-hint">ask what tomorrow holds</div>
